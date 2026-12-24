@@ -1,1 +1,21 @@
-{"dependencies":{"@capacitor/android":"^7.0.0","@capacitor/core":"^7.0.0"},"description":"WhatsApp Orders OS — نظام طلبات واتساب لشركات MENA الصغيرة","devDependencies":{"@capacitor/cli":"^7.0.0"},"name":"whatsapp-orders-os","private":true,"scripts":{"open:android":"cap open android","sync":"cap sync android"},"version":"1.0.0"}
+{
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/local-notifications": "^7.0.7"
+  },
+  "description": "احسبلي (Ehsebly) — نظام طلبات واتساب للشركات الصغيرة في MENA",
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "sharp": "^0.35.6"
+  },
+  "name": "whatsapp-orders-os",
+  "private": true,
+  "scripts": {
+    "open:android": "cap open android",
+    "sync": "cap sync android",
+    "capacitor:sync:after": "node scripts/generate-icons.mjs",
+    "icons": "node scripts/generate-icons.mjs"
+  },
+  "version": "1.0.0"
+}
