@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b7a55">
+<title>WhatsApp Orders — نظام طلبات واتساب</title>
+<style>
+:root{--green:#0b7a55;--green2:#12a150;--wa:#25d366;--bg:#f4f7f5;--card:#fff;--ink:#14201a;--muted:#66766d;--line:#e3ebe6;--amber:#b7791f;--amberbg:#fdf3e0;--red:#c0392b;--redbg:#fdecea;--blue:#1d6fb8;--bluebg:#e8f2fb;--radius:16px;--shadow:0 2px 10px rgba(11,60,40,.07)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#075e46,#0b7a55);color:#fff;padding:14px 16px calc(12px);display:flex;align-items:center;gap:12px}
+header .logo{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+header h1{font-size:18px;margin:0;line-height:1.2}
+header .sub{font-size:12.5px;opacity:.88}
+header select{margin-inline-start:auto;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:8px;font-size:14px;max-width:118px}
+header select option{color:#14201a}
+main{padding:14px 14px 96px;max-width:860px;margin:0 auto}
+.view{display:none}.view.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+h2{font-size:19px;margin:6px 2px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat .num{font-size:26px;font-weight:800;color:var(--green)}
+.stat .lbl{color:var(--muted);font-size:13.5px}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.b-new{background:var(--bluebg);color:var(--blue)}.b-confirmed{background:#e6f6ec;color:var(--green)}
+.b-preparing{background:var(--amberbg);color:var(--amber)}.b-out{background:#efe9fd;color:#6a4fc4}
+.b-delivered{background:#e6f6ec;color:var(--green)}.b-cancelled{background:var(--redbg);color:var(--red)}
+.b-warn{background:var(--amberbg);color:var(--amber)}.b-risk{background:var(--redbg);color:var(--red)}
+.b-demo{background:#fff3cd;color:#7a5b00}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--green);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:700;min-height:48px}
+.btn:active{background:#075e46}
+.btn.ghost{background:#eef5f1;color:var(--green)}
+.btn.danger{background:var(--red)}
+.btn.small{padding:8px 12px;min-height:40px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.muted{color:var(--muted);font-size:13.5px}
+.total{font-weight:800;font-size:17px}
+input,select,textarea{font:inherit;width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:48px}
+label{font-size:13.5px;font-weight:700;color:var(--muted);display:block;margin:12px 0 5px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chip{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;min-height:40px}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+nav{position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;padding:8px 2px 7px;color:var(--muted);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px}
+nav button svg{width:23px;height:23px}
+nav button.on{color:var(--green)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px;padding-top:8px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.bar i{display:block;width:100%;max-width:34px;background:linear-gradient(180deg,var(--wa),var(--green));border-radius:7px 7px 3px 3px;min-height:4px}
+.bar span{font-size:11px;color:var(--muted)}
+.chatmsg{background:#e9f7ee;border-radius:12px;padding:10px 12px;margin:8px 0;max-width:92%}
+.modal{position:fixed;inset:0;background:rgba(10,30,20,.5);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 4px;font-size:18px}
+.check{display:flex;gap:10px;align-items:flex-start;background:var(--amberbg);border-radius:12px;padding:11px;margin:8px 0}
+.check input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:start}
+.toast{position:fixed;bottom:78px;inset-inline:16px;background:#14201a;color:#fff;border-radius:12px;padding:13px 16px;z-index:60;display:none;text-align:center;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:34px 12px}
+a.walink{color:var(--green);font-weight:800;text-decoration:none}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line)}
+@media(min-width:700px){.grid2{grid-template-columns:repeat(4,1fr)}.modal{align-items:center}.sheet{border-radius:22px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-16.6 4.6L3 21l4.5-1.3A9 9 0 0 1 21 12Z"/><path d="M8.5 9.5c.5 3 3 5.5 6 6l1.5-1.5 3 1v2.5c-5.5.5-12-6-11.5-11.5h2.5l1 3L8.5 9.5Z" fill="#fff" stroke="none"/></svg></div>
+  <div class="grow"><h1 id="appTitle">WhatsApp Orders</h1><div class="sub" id="bizSub"></div></div>
+  <select id="langSel" aria-label="Language">
+    <option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option>
+    <option value="es">Español</option><option value="tr">Türkçe</option><option value="ur">اردو</option>
+  </select>
+</header>
+<main id="main"></main>
+<nav id="bottomNav"></nav>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ---------- i18n ---------- */
+const I18N={
+ar:{dir:"rtl",dashboard:"الرئيسية",inbox:"الوارد",orders:"الطلبات",products:"المنتجات",customers:"العملاء",reports:"التقارير",settings:"الإعدادات",demo:"بيانات تجريبية",demoNote:"صندوق وارد محاكى للتجربة — الربط الحقيقي بـ WhatsApp Business API خطوة قادمة.",todayOrders:"طلبات اليوم",todayRevenue:"إيراد اليوم",pending:"قيد التنفيذ",unconfirmed:"غير مؤكدة",last7:"آخر ٧ أيام",bestSellers:"الأكثر مبيعًا",all:"الكل",new:"جديد",confirmed:"مؤكد",preparing:"بيتحضّر",out:"خرج للتوصيل",delivered:"تم التوصيل",cancelled:"ملغي",notConfirmed:"غير مؤكد",isConfirmed:"مؤكد من العميل",confirmChecklist:"تأكيد قبل الشحن — سكوت العميل مش تأكيد",ck1:"العميل رد وأكّد الطلب بنفسه",ck2:"العنوان ورقم التليفون مظبوطين",ck3:"الإجمالي النهائي واضح للعميل",ck4:"ميعاد التوصيل متفق عليه",confirmOrder:"تأكيد الطلب",advance:"الخطوة الجاية",cancel:"إلغاء الطلب",refusalReason:"سبب الرفض/الإلغاء",assignee:"المسؤول",payment:"الدفع",cod:"كاش عند الاستلام",card:"بطاقة",wallet:"محفظة",paid:"مدفوع",unpaid:"غير مدفوع",items:"الأصناف",deliveryFee:"التوصيل",total:"الإجمالي",address:"العنوان",phone:"التليفون",convert:"تحويل لطلب",converted:"اتحوّل لطلب",simulate:"محاكاة رسالة واردة",addProduct:"إضافة منتج",edit:"تعديل",del:"حذف",save:"حفظ",name:"الاسم",price:"السعر",stock:"المخزون",search:"ابحث…",inStock:"متوفر",lowStock:"قرب يخلص",outStock:"خلص",orderHistory:"سجل الطلبات",templates:"قوالب رد سريعة",sendWa:"ابعت واتساب",riskDup:"طلب مكرر محتمل",riskRefusal:"رفض قبل كده",riskAddress:"عنوان ناقص",reportTitle:"تقرير التوصيل والتحصيل",deliveredCount:"طلبات اتسلّمت",refusedCount:"طلبات اترفضت/اتلغت",collected:"تم تحصيله",outstanding:"لسه برّه",metaCalc:"حاسبة تكلفة رسائل Meta (مصر)",marketing:"رسائل تسويقية",utility:"رسائل خدمة/تحديثات",service:"ردود خدمة عملاء",estCost:"التكلفة التقديرية شهريًا",metaNote:"تقديرات للتحقق قبل القرار: تسويق $0.0644، خدمة $0.0036 للرسالة، أول ١٠٠٠ رد خدمة مجانًا شهريًا، قبل الضرائب ورسوم المزود.",businessName:"اسم النشاط",currency:"العملة",zones:"مناطق التوصيل ورسومها",zoneName:"المنطقة",fee:"الرسوم",addZone:"إضافة منطقة",exportCsv:"تصدير الطلبات CSV",resetDemo:"إعادة تعيين البيانات التجريبية",saved:"اتحفظ",orderCreated:"اتعمل الطلب",noData:"مفيش بيانات لسه",tplConfirm:"أهلًا {name}، طلبك رقم {id} إجماليه {total}. أكّدلي لو تمام عشان نشحنه.",tplOut:"طلبك خرج للتوصيل وهيوصلك قريب.",tplThanks:"شكرًا لطلبك من عندنا، نورتنا!",catalogShare:"مشاركة الكتالوج",copy:"نسخ",copied:"اتنسخ",banTitle:"حماية رقمك من الحظر",banTips:"خد موافقة العميل قبل العروض، بلاش رسائل جماعية عشوائية، رد بسرعة وبلطف، واستخدم قوالب معتمدة عند الربط الرسمي.",optIn:"موافق على العروض",yes:"أيوه",no:"لا",close:"إغلاق",qty:"الكمية",addItem:"إضافة صنف",selectProduct:"اختر منتج",newOrder:"طلب جديد",customerName:"اسم العميل"},
+en:{dir:"ltr",dashboard:"Home",inbox:"Inbox",orders:"Orders",products:"Products",customers:"Customers",reports:"Reports",settings:"Settings",demo:"Demo data",demoNote:"Simulated inbox for trying the app — real WhatsApp Business API connection is a future step.",todayOrders:"Today's orders",todayRevenue:"Today's revenue",pending:"In progress",unconfirmed:"Unconfirmed",last7:"Last 7 days",bestSellers:"Best sellers",all:"All",new:"New",confirmed:"Confirmed",preparing:"Preparing",out:"Out for delivery",delivered:"Delivered",cancelled:"Cancelled",notConfirmed:"Not confirmed",isConfirmed:"Customer confirmed",confirmChecklist:"Confirm before shipping — silence is not confirmation",ck1:"Customer replied and confirmed",ck2:"Address and phone are correct",ck3:"Final total is clear to the customer",ck4:"Delivery time agreed",confirmOrder:"Confirm order",advance:"Next step",cancel:"Cancel order",refusalReason:"Refusal/cancel reason",assignee:"Assignee",payment:"Payment",cod:"Cash on delivery",card:"Card",wallet:"Wallet",paid:"Paid",unpaid:"Unpaid",items:"Items",deliveryFee:"Delivery",total:"Total",address:"Address",phone:"Phone",convert:"Convert to order",converted:"Converted",simulate:"Simulate incoming message",addProduct:"Add product",edit:"Edit",del:"Delete",save:"Save",name:"Name",price:"Price",stock:"Stock",search:"Search…",inStock:"In stock",lowStock:"Low stock",outStock:"Out of stock",orderHistory:"Order history",templates:"Quick reply templates",sendWa:"Send WhatsApp",riskDup:"Possible duplicate",riskRefusal:"Refused before",riskAddress:"Incomplete address",reportTitle:"Delivery & collection report",deliveredCount:"Delivered orders",refusedCount:"Refused/cancelled",collected:"Collected",outstanding:"Outstanding",metaCalc:"Meta messaging cost calculator (Egypt)",marketing:"Marketing messages",utility:"Utility messages",service:"Service replies",estCost:"Estimated monthly cost",metaNote:"Estimates to verify before deciding: marketing $0.0644, utility/service $0.0036 per message, first 1,000 service replies free monthly, before taxes/provider fees.",businessName:"Business name",currency:"Currency",zones:"Delivery zones & fees",zoneName:"Zone",fee:"Fee",addZone:"Add zone",exportCsv:"Export orders CSV",resetDemo:"Reset demo data",saved:"Saved",orderCreated:"Order created",noData:"No data yet",tplConfirm:"Hi {name}, your order #{id} total is {total}. Please confirm so we can ship it.",tplOut:"Your order is out for delivery and arriving soon.",tplThanks:"Thanks for ordering from us!",catalogShare:"Share catalog",copy:"Copy",copied:"Copied",banTitle:"Protect your number from bans",banTips:"Get opt-in before offers, avoid random bulk messages, reply fast and kindly, use approved templates on the official API.",optIn:"Opted in to offers",yes:"Yes",no:"No",close:"Close",qty:"Qty",addItem:"Add item",selectProduct:"Select product",newOrder:"New order",customerName:"Customer name"},
+fr:{dir:"ltr",dashboard:"Accueil",inbox:"Boîte",orders:"Commandes",products:"Produits",customers:"Clients",reports:"Rapports",settings:"Réglages",demo:"Données démo",demoNote:"Boîte simulée pour essayer — la connexion WhatsApp Business API viendra ensuite.",todayOrders:"Commandes du jour",todayRevenue:"Revenu du jour",pending:"En cours",unconfirmed:"Non confirmées",last7:"7 derniers jours",bestSellers:"Meilleures ventes",all:"Tout",new:"Nouvelle",confirmed:"Confirmée",preparing:"Préparation",out:"En livraison",delivered:"Livrée",cancelled:"Annulée",notConfirmed:"Non confirmée",isConfirmed:"Confirmée par le client",confirmChecklist:"Confirmer avant l'envoi — le silence n'est pas une confirmation",ck1:"Le client a répondu et confirmé",ck2:"Adresse et téléphone corrects",ck3:"Total final clair pour le client",ck4:"Heure de livraison convenue",confirmOrder:"Confirmer",advance:"Étape suivante",cancel:"Annuler",refusalReason:"Motif de refus",assignee:"Responsable",payment:"Paiement",cod:"Paiement à la livraison",card:"Carte",wallet:"Portefeuille",paid:"Payé",unpaid:"Non payé",items:"Articles",deliveryFee:"Livraison",total:"Total",address:"Adresse",phone:"Téléphone",convert:"Convertir en commande",converted:"Convertie",simulate:"Simuler un message",addProduct:"Ajouter un produit",edit:"Modifier",del:"Supprimer",save:"Enregistrer",name:"Nom",price:"Prix",stock:"Stock",search:"Rechercher…",inStock:"En stock",lowStock:"Stock faible",outStock:"Rupture",orderHistory:"Historique",templates:"Réponses rapides",sendWa:"Envoyer WhatsApp",riskDup:"Doublon possible",riskRefusal:"Refusé avant",riskAddress:"Adresse incomplète",reportTitle:"Rapport livraison & encaissement",deliveredCount:"Livrées",refusedCount:"Refusées/annulées",collected:"Encaissé",outstanding:"En attente",metaCalc:"Calculateur coût Meta (Égypte)",marketing:"Messages marketing",utility:"Messages utilitaires",service:"Réponses service",estCost:"Coût mensuel estimé",metaNote:"Estimations à vérifier : marketing 0,0644 $, service 0,0036 $, 1 000 premières réponses gratuites, hors taxes/frais.",businessName:"Nom de l'entreprise",currency:"Devise",zones:"Zones de livraison",zoneName:"Zone",fee:"Frais",addZone:"Ajouter une zone",exportCsv:"Exporter CSV",resetDemo:"Réinitialiser la démo",saved:"Enregistré",orderCreated:"Commande créée",noData:"Aucune donnée",tplConfirm:"Bonjour {name}, votre commande {id} totalise {total}. Confirmez pour l'envoi.",tplOut:"Votre commande est en livraison.",tplThanks:"Merci pour votre commande !",catalogShare:"Partager le catalogue",copy:"Copier",copied:"Copié",banTitle:"Protégez votre numéro",banTips:"Consentement avant les offres, pas de messages de masse, réponses rapides, modèles approuvés.",optIn:"Offres acceptées",yes:"Oui",no:"Non",close:"Fermer",qty:"Qté",addItem:"Ajouter",selectProduct:"Choisir un produit",newOrder:"Nouvelle commande",customerName:"Nom du client"},
+es:{dir:"ltr",dashboard:"Inicio",inbox:"Bandeja",orders:"Pedidos",products:"Productos",customers:"Clientes",reports:"Informes",settings:"Ajustes",demo:"Datos demo",demoNote:"Bandeja simulada para probar — la conexión WhatsApp Business API es un paso futuro.",todayOrders:"Pedidos de hoy",todayRevenue:"Ingresos de hoy",pending:"En curso",unconfirmed:"Sin confirmar",last7:"Últimos 7 días",bestSellers:"Más vendidos",all:"Todo",new:"Nuevo",confirmed:"Confirmado",preparing:"Preparando",out:"En reparto",delivered:"Entregado",cancelled:"Cancelado",notConfirmed:"Sin confirmar",isConfirmed:"Confirmado por el cliente",confirmChecklist:"Confirmar antes de enviar — el silencio no es confirmación",ck1:"El cliente respondió y confirmó",ck2:"Dirección y teléfono correctos",ck3:"Total final claro para el cliente",ck4:"Hora de entrega acordada",confirmOrder:"Confirmar pedido",advance:"Siguiente paso",cancel:"Cancelar pedido",refusalReason:"Motivo de rechazo",assignee:"Responsable",payment:"Pago",cod:"Contra entrega",card:"Tarjeta",wallet:"Billetera",paid:"Pagado",unpaid:"Sin pagar",items:"Artículos",deliveryFee:"Envío",total:"Total",address:"Dirección",phone:"Teléfono",convert:"Convertir a pedido",converted:"Convertido",simulate:"Simular mensaje",addProduct:"Añadir producto",edit:"Editar",del:"Eliminar",save:"Guardar",name:"Nombre",price:"Precio",stock:"Stock",search:"Buscar…",inStock:"En stock",lowStock:"Poco stock",outStock:"Agotado",orderHistory:"Historial",templates:"Respuestas rápidas",sendWa:"Enviar WhatsApp",riskDup:"Posible duplicado",riskRefusal:"Rechazó antes",riskAddress:"Dirección incompleta",reportTitle:"Informe de entregas y cobros",deliveredCount:"Entregados",refusedCount:"Rechazados/cancelados",collected:"Cobrado",outstanding:"Pendiente",metaCalc:"Calculadora Meta (Egipto)",marketing:"Mensajes marketing",utility:"Mensajes utilitarios",service:"Respuestas de servicio",estCost:"Costo mensual estimado",metaNote:"Estimaciones a verificar: marketing $0.0644, servicio $0.0036, primeras 1.000 respuestas gratis, sin impuestos.",businessName:"Nombre del negocio",currency:"Moneda",zones:"Zonas de entrega",zoneName:"Zona",fee:"Tarifa",addZone:"Añadir zona",exportCsv:"Exportar CSV",resetDemo:"Restablecer demo",saved:"Guardado",orderCreated:"Pedido creado",noData:"Sin datos",tplConfirm:"Hola {name}, tu pedido {id} suma {total}. Confirma para enviarlo.",tplOut:"Tu pedido va en camino.",tplThanks:"¡Gracias por tu pedido!",catalogShare:"Compartir catálogo",copy:"Copiar",copied:"Copiado",banTitle:"Protege tu número",banTips:"Consentimiento antes de ofertas, nada de envíos masivos, respuestas rápidas, plantillas aprobadas.",optIn:"Acepta ofertas",yes:"Sí",no:"No",close:"Cerrar",qty:"Cant.",addItem:"Añadir",selectProduct:"Elegir producto",newOrder:"Nuevo pedido",customerName:"Nombre del cliente"},
+tr:{dir:"ltr",dashboard:"Ana sayfa",inbox:"Gelen kutusu",orders:"Siparişler",products:"Ürünler",customers:"Müşteriler",reports:"Raporlar",settings:"Ayarlar",demo:"Demo verisi",demoNote:"Deneme için simüle edilmiş kutu — gerçek WhatsApp Business API bağlantısı sonraki adım.",todayOrders:"Bugünkü siparişler",todayRevenue:"Bugünkü gelir",pending:"Devam eden",unconfirmed:"Onaysız",last7:"Son 7 gün",bestSellers:"En çok satanlar",all:"Tümü",new:"Yeni",confirmed:"Onaylı",preparing:"Hazırlanıyor",out:"Teslimatta",delivered:"Teslim edildi",cancelled:"İptal",notConfirmed:"Onaylanmadı",isConfirmed:"Müşteri onayladı",confirmChecklist:"Göndermeden önce onay — sessizlik onay değildir",ck1:"Müşteri yanıtlayıp onayladı",ck2:"Adres ve telefon doğru",ck3:"Son toplam müşteriye net",ck4:"Teslim saati kararlaştırıldı",confirmOrder:"Siparişi onayla",advance:"Sonraki adım",cancel:"İptal et",refusalReason:"Red nedeni",assignee:"Sorumlu",payment:"Ödeme",cod:"Kapıda ödeme",card:"Kart",wallet:"Cüzdan",paid:"Ödendi",unpaid:"Ödenmedi",items:"Ürünler",deliveryFee:"Teslimat",total:"Toplam",address:"Adres",phone:"Telefon",convert:"Siparişe çevir",converted:"Çevrildi",simulate:"Mesaj simüle et",addProduct:"Ürün ekle",edit:"Düzenle",del:"Sil",save:"Kaydet",name:"Ad",price:"Fiyat",stock:"Stok",search:"Ara…",inStock:"Stokta",lowStock:"Az kaldı",outStock:"Tükendi",orderHistory:"Sipariş geçmişi",templates:"Hızlı yanıtlar",sendWa:"WhatsApp gönder",riskDup:"Olası kopya",riskRefusal:"Daha önce reddetti",riskAddress:"Adres eksik",reportTitle:"Teslimat ve tahsilat raporu",deliveredCount:"Teslim edilen",refusedCount:"Red/iptal",collected:"Tahsil edilen",outstanding:"Bekleyen",metaCalc:"Meta maliyet hesaplayıcı (Mısır)",marketing:"Pazarlama mesajları",utility:"Bilgi mesajları",service:"Servis yanıtları",estCost:"Tahmini aylık maliyet",metaNote:"Doğrulanması gereken tahminler: pazarlama $0.0644, servis $0.0036, ilk 1.000 servis yanıtı ücretsiz, vergi hariç.",businessName:"İşletme adı",currency:"Para birimi",zones:"Teslimat bölgeleri",zoneName:"Bölge",fee:"Ücret",addZone:"Bölge ekle",exportCsv:"CSV dışa aktar",resetDemo:"Demoyu sıfırla",saved:"Kaydedildi",orderCreated:"Sipariş oluşturuldu",noData:"Veri yok",tplConfirm:"Merhaba {name}, {id} siparişiniz toplam {total}. Gönderim için onaylayın.",tplOut:"Siparişiniz yola çıktı.",tplThanks:"Siparişiniz için teşekkürler!",catalogShare:"Kataloğu paylaş",copy:"Kopyala",copied:"Kopyalandı",banTitle:"Numaranızı koruyun",banTips:"Tekliflerden önce izin alın, toplu mesaj göndermeyin, hızlı yanıt verin, onaylı şablonlar kullanın.",optIn:"Tekliflere izin verdi",yes:"Evet",no:"Hayır",close:"Kapat",qty:"Adet",addItem:"Ekle",selectProduct:"Ürün seç",newOrder:"Yeni sipariş",customerName:"Müşteri adı"},
+ur:{dir:"rtl",dashboard:"ہوم",inbox:"ان باکس",orders:"آرڈرز",products:"مصنوعات",customers:"گاہک",reports:"رپورٹس",settings:"ترتیبات",demo:"ڈیمو ڈیٹا",demoNote:"آزمائش کے لیے نقلی ان باکس — اصل WhatsApp Business API اگلا مرحلہ ہے۔",todayOrders:"آج کے آرڈرز",todayRevenue:"آج کی آمدنی",pending:"جاری",unconfirmed:"غیر تصدیق شدہ",last7:"پچھلے 7 دن",bestSellers:"سب سے زیادہ بکنے والی",all:"سب",new:"نیا",confirmed:"تصدیق شدہ",preparing:"تیاری میں",out:"ڈیلیوری پر",delivered:"پہنچ گیا",cancelled:"منسوخ",notConfirmed:"تصدیق نہیں ہوئی",isConfirmed:"گاہک نے تصدیق کی",confirmChecklist:"بھیجنے سے پہلے تصدیق — خاموشی تصدیق نہیں",ck1:"گاہک نے جواب دے کر تصدیق کی",ck2:"پتہ اور فون درست ہیں",ck3:"حتمی کل گاہک کو واضح ہے",ck4:"ڈیلیوری کا وقت طے ہے",confirmOrder:"آرڈر کی تصدیق",advance:"اگلا مرحلہ",cancel:"منسوخ کریں",refusalReason:"انکار کی وجہ",assignee:"ذمہ دار",payment:"ادائیگی",cod:"ڈیلیوری پر نقد",card:"کارڈ",wallet:"والٹ",paid:"ادا شدہ",unpaid:"غیر ادا شدہ",items:"اشیاء",deliveryFee:"ڈیلیوری",total:"کل",address:"پتہ",phone:"فون",convert:"آرڈر بنائیں",converted:"بن گیا",simulate:"پیغام کی نقل",addProduct:"مصنوعہ شامل کریں",edit:"تبدیل",del:"حذف",save:"محفوظ کریں",name:"نام",price:"قیمت",stock:"اسٹاک",search:"تلاش…",inStock:"موجود",lowStock:"کم رہ گیا",outStock:"ختم",orderHistory:"آرڈر تاریخ",templates:"فوری جوابات",sendWa:"WhatsApp بھیجیں",riskDup:"ممکنہ نقل",riskRefusal:"پہلے انکار کیا",riskAddress:"پتہ نامکمل",reportTitle:"ڈیلیوری اور وصولی رپورٹ",deliveredCount:"پہنچے ہوئے",refusedCount:"انکار/منسوخ",collected:"وصول شدہ",outstanding:"باقی",metaCalc:"Meta لاگت کیلکولیٹر (مصر)",marketing:"مارکیٹنگ پیغامات",utility:"معلوماتی پیغامات",service:"سروس جوابات",estCost:"تخمینی ماہانہ لاگت",metaNote:"تصدیق طلب تخمینے: مارکیٹنگ $0.0644، سروس $0.0036، پہلے 1,000 جوابات مفت، ٹیکس کے بغیر۔",businessName:"کاروبار کا نام",currency:"کرنسی",zones:"ڈیلیوری علاقے",zoneName:"علاقہ",fee:"فیس",addZone:"علاقہ شامل کریں",exportCsv:"CSV برآمد",resetDemo:"ڈیمو دوبارہ ترتیب دیں",saved:"محفوظ ہو گیا",orderCreated:"آرڈر بن گیا",noData:"ڈیٹا نہیں",tplConfirm:"السلام علیکم {name}، آپ کے آرڈر {id} کا کل {total} ہے۔ بھیجنے کے لیے تصدیق کریں۔",tplOut:"آپ کا آرڈر روانہ ہو گیا ہے۔",tplThanks:"آرڈر کا شکریہ!",catalogShare:"کیٹلاگ شیئر کریں",copy:"نقل کریں",copied:"نقل ہو گیا",banTitle:"نمبر کو بین سے بچائیں",banTips:"پیشکش سے پہلے اجازت لیں، بڑے پیمانے پر پیغامات نہ بھیجیں، جلد جواب دیں، منظور شدہ ٹیمپلیٹ استعمال کریں۔",optIn:"پیشکشوں کی اجازت",yes:"ہاں",no:"نہیں",close:"بند کریں",qty:"تعداد",addItem:"شامل کریں",selectProduct:"مصنوعہ چنیں",newOrder:"نیا آرڈر",customerName:"گاہک کا نام"}
+};
+let lang=localStorage.getItem("wa-lang")||"ar";
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ---------- state & seed ---------- */
+const KEY="wa-orders-os-v1";
+const dayMs=864e5, now=Date.now();
+function seed(){return{
+ settings:{business:"سوبر ماركت النور",currency:"EGP"},
+ zones:[{id:1,name:"المعادي",fee:25},{id:2,name:"مدينة نصر",fee:35},{id:3,name:"الزمالك",fee:40},{id:4,name:"حلوان",fee:45}],
+ products:[
+  {id:1,name:"سكر 1 كجم",price:38,stock:120},{id:2,name:"أرز 5 كجم",price:165,stock:60},
+  {id:3,name:"زيت عباد الشمس 1 لتر",price:92,stock:45},{id:4,name:"مكرونة 400 جم",price:24,stock:200},
+  {id:5,name:"لبن كامل الدسم 1 لتر",price:42,stock:8},{id:6,name:"بيض 30 بيضة",price:155,stock:30},
+  {id:7,name:"شاي 250 جم",price:78,stock:55},{id:8,name:"قهوة 200 جم",price:145,stock:0},
+  {id:9,name:"جبنة قريش 500 جم",price:68,stock:25},{id:10,name:"عسل نحل 450 جم",price:210,stock:14}],
+ customers:[
+  {id:1,name:"أحمد سامي",phone:"201012345678",address:"12 شارع 9، المعادي",optIn:true,refusals:0},
+  {id:2,name:"منى خالد",phone:"201198765432",address:"عمارة 4، مدينة نصر",optIn:true,refusals:1},
+  {id:3,name:"كريم عادل",phone:"201155500111",address:"الزمالك",optIn:false,refusals:0},
+  {id:4,name:"سارة محمد",phone:"201022233344",address:"شارع الجمهورية 22، حلوان، الدور 3",optIn:true,refusals:0},
+  {id:5,name:"يوسف حسن",phone:"201066677788",address:"",optIn:false,refusals:2}],
+ orders:[
+  mkOrder(101,1,[["سكر 1 كجم",2,38],["أرز 5 كجم",1,165]],25,"new",false,"cod","unpaid","محمود",0),
+  mkOrder(102,2,[["زيت عباد الشمس 1 لتر",2,92],["مكرونة 400 جم",4,24]],35,"confirmed",true,"cod","unpaid","سارة",0),
+  mkOrder(103,4,[["عسل نحل 450 جم",1,210],["شاي 250 جم",2,78]],45,"preparing",true,"wallet","paid","محمود",0),
+  mkOrder(104,3,[["بيض 30 بيضة",1,155],["جبنة قريش 500 جم",2,68]],40,"out",true,"cod","unpaid","علي",0),
+  mkOrder(105,1,[["لبن كامل الدسم 1 لتر",6,42]],25,"delivered",true,"cod","paid","علي",1),
+  mkOrder(106,5,[["قهوة 200 جم",2,145]],35,"cancelled",false,"cod","unpaid","سارة",1,"العميل رفض الاستلام"),
+  mkOrder(107,2,[["أرز 5 كجم",2,165]],35,"delivered",true,"card","paid","محمود",2),
+  mkOrder(108,4,[["سكر 1 كجم",5,38],["زيت عباد الشمس 1 لتر",1,92]],45,"delivered",true,"cod","paid","علي",3),
+  mkOrder(109,3,[["شاي 250 جم",3,78]],40,"delivered",true,"cod","paid","سارة",4),
+  mkOrder(110,1,[["مكرونة 400 جم",10,24]],25,"delivered",true,"wallet","paid","محمود",5),
+  mkOrder(111,4,[["بيض 30 بيضة",2,155]],45,"delivered",true,"cod","paid","علي",6)],
+ chats:[
+  {id:1,customerId:3,text:"مساء الخير، عايز 2 سكر و1 زيت، التوصيل للزمالك بكام؟",converted:false,at:now-36e5},
+  {id:2,customerId:5,text:"عايز أطلب عسل وشاي، بس العنوان هبعته بعدين",converted:false,at:now-72e5},
+  {id:3,customerId:2,text:"الطلب وصل، شكرًا ليكم",converted:true,at:now-2*dayMs}]
+}}
+function mkOrder(id,customerId,items,delivery,status,confirmed,payment,payStatus,assignee,daysAgo,refusalReason){
+ return{id,customerId,items:items.map(i=>({name:i[0],qty:i[1],price:i[2]})),delivery,status,confirmed,
+  checklist:{ck1:confirmed,ck2:confirmed,ck3:confirmed,ck4:confirmed},payment,payStatus,assignee,
+  refusalReason:refusalReason||"",created:now-daysAgo*dayMs-36e5};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const cust=id=>S.customers.find(c=>c.id===id)||{name:"—",phone:"",address:"",refusals:0};
+const subtotal=o=>o.items.reduce((a,i)=>a+i.qty*i.price,0);
+const total=o=>subtotal(o)+(+o.delivery||0);
+const money=n=>new Intl.NumberFormat(lang==="ar"?"ar-EG-u-nu-latn":lang,{maximumFractionDigits:0}).format(n)+" "+S.settings.currency;
+const isToday=ts=>new Date(ts).toDateString()===new Date().toDateString();
+function risks(o){const c=cust(o.customerId),r=[];
+ if(S.orders.some(x=>x.id!==o.id&&x.customerId===o.customerId&&Math.abs(x.created-o.created)<dayMs&&total(x)===total(o)))r.push(t("riskDup"));
+ if(c.refusals>0)r.push(t("riskRefusal"));
+ if(!c.address||c.address.length<12)r.push(t("riskAddress"));
+ return r}
+let view="dashboard",orderFilter="all",prodQuery="";
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.style.display="block";setTimeout(()=>el.style.display="none",2200)}
+function openSheet(html){document.getElementById("sheet").innerHTML=html;document.getElementById("modal").classList.add("open")}
+function closeSheet(){document.getElementById("modal").classList.remove("open")}
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeSheet()});
+const ICONS={
+ dashboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>',
+ inbox:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a9 9 0 1 1-16.6 4.6L3 21l4.5-1.3A9 9 0 0 1 21 12Z"/></svg>',
+ orders:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>',
+ products:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 8h16l-1.5 12h-13L4 8Z"/><path d="M8 8a4 4 0 0 1 8 0"/></svg>',
+ customers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>',
+ reports:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+ settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>'};
+/* ---------- views ---------- */
+function statusBadge(o){return `<span class="badge b-${o.status}">${t(o.status)}</span>
+ <span class="badge ${o.confirmed?"b-confirmed":"b-warn"}">${o.confirmed?t("isConfirmed"):t("notConfirmed")}</span>`}
+function orderCard(o){const c=cust(o.customerId),r=risks(o);return `<div class="card" onclick="orderDetail(${o.id})" role="button" tabindex="0">
+ <div class="row"><b class="grow">#${o.id} · ${esc(c.name)}</b><span class="total">${money(total(o))}</span></div>
+ <div class="muted">${o.items.map(i=>esc(i.name)+" ×"+i.qty).join("، ")}</div>
+ <div class="row" style="margin-top:8px">${statusBadge(o)}${r.map(x=>`<span class="badge b-risk">${x}</span>`).join("")}
+ <span class="muted">${t(o.payment)} · ${t(o.payStatus)} · ${esc(o.assignee||"")}</span></div></div>`}
+function vDashboard(){
+ const today=S.orders.filter(o=>isToday(o.created));
+ const rev=today.filter(o=>o.status!=="cancelled").reduce((a,o)=>a+total(o),0);
+ const pend=S.orders.filter(o=>["new","confirmed","preparing","out"].includes(o.status)).length;
+ const unc=S.orders.filter(o=>!o.confirmed&&o.status!=="cancelled"&&o.status!=="delivered").length;
+ const days=[...Array(7)].map((_,i)=>{const d=new Date(now-(6-i)*dayMs);
+   const v=S.orders.filter(o=>new Date(o.created).toDateString()===d.toDateString()&&o.status!=="cancelled").reduce((a,o)=>a+total(o),0);
+   return{label:d.toLocaleDateString(lang==="ar"?"ar-EG-u-nu-latn":lang,{weekday:"short"}),v}});
+ const max=Math.max(...days.map(d=>d.v),1);
+ const sold={};S.orders.filter(o=>o.status!=="cancelled").forEach(o=>o.items.forEach(i=>sold[i.name]=(sold[i.name]||0)+i.qty));
+ const best=Object.entries(sold).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ return `<h2>${t("dashboard")} <span class="badge b-demo">${t("demo")}</span></h2>
+ <div class="grid2">
+  <div class="card stat"><div class="num">${today.length}</div><div class="lbl">${t("todayOrders")}</div></div>
+  <div class="card stat"><div class="num">${money(rev)}</div><div class="lbl">${t("todayRevenue")}</div></div>
+  <div class="card stat"><div class="num">${pend}</div><div class="lbl">${t("pending")}</div></div>
+  <div class="card stat"><div class="num" style="color:var(--amber)">${unc}</div><div class="lbl">${t("unconfirmed")}</div></div>
+ </div>
+ <div class="card"><b>${t("last7")}</b><div class="bars">${days.map(d=>`<div class="bar"><i style="height:${Math.max(4,d.v/max*78)}px"></i><span>${d.label}</span></div>`).join("")}</div></div>
+ <div class="card"><b>${t("bestSellers")}</b>${best.map(([n,q])=>`<div class="kv"><span>${esc(n)}</span><b>×${q}</b></div>`).join("")||`<div class="empty">${t("noData")}</div>`}</div>
+ <div class="card" style="background:var(--amberbg)"><b>${t("banTitle")}</b><div>${t("banTips")}</div></div>`;
+}
+function vInbox(){
+ return `<h2>${t("inbox")} <span class="badge b-demo">${t("demo")}</span></h2>
+ <div class="card muted">${t("demoNote")}</div>
+ <button class="btn ghost" style="width:100%;margin-bottom:12px" onclick="simulateChat()">${t("simulate")}</button>
+ ${S.chats.slice().reverse().map(ch=>{const c=cust(ch.customerId);return `<div class="card">
+   <div class="row"><b class="grow">${esc(c.name)}</b><span class="muted">${new Date(ch.at).toLocaleString(lang==="ar"?"ar-EG-u-nu-latn":lang)}</span></div>
+   <div class="chatmsg">${esc(ch.text)}</div>
+   ${ch.converted?`<span class="badge b-confirmed">${t("converted")}</span>`:
+   `<button class="btn small" onclick="convertChat(${ch.id})">${t("convert")}</button>`}
+ </div>`}).join("")||`<div class="empty">${t("noData")}</div>`}`;
+}
+function vOrders(){
+ const filters=["all","new","confirmed","preparing","out","delivered","cancelled"];
+ const list=S.orders.filter(o=>orderFilter==="all"||o.status===orderFilter).slice().reverse();
+ return `<h2>${t("orders")}</h2>
+ <div class="chips">${filters.map(f=>`<button class="chip ${orderFilter===f?"on":""}" onclick="orderFilter='${f}';render()">${t(f)}</button>`).join("")}</div>
+ <button class="btn" style="width:100%;margin-bottom:12px" onclick="newOrderForm()">${t("newOrder")}</button>
+ ${list.map(orderCard).join("")||`<div class="empty">${t("noData")}</div>`}`;
+}
+function vProducts(){
+ const list=S.products.filter(p=>p.name.toLowerCase().includes(prodQuery.toLowerCase()));
+ return `<h2>${t("products")}</h2>
+ <input placeholder="${t("search")}" value="${esc(prodQuery)}" oninput="prodQuery=this.value;render(true)">
+ <div class="row" style="margin:12px 0"><button class="btn grow" onclick="productForm()">${t("addProduct")}</button>
+ <button class="btn ghost" onclick="shareCatalog()">${t("catalogShare")}</button></div>
+ ${list.map(p=>`<div class="card"><div class="row"><b class="grow">${esc(p.name)}</b><span class="total">${money(p.price)}</span></div>
+  <div class="row" style="margin-top:6px"><span class="badge ${p.stock===0?"b-risk":p.stock<=10?"b-warn":"b-confirmed"}">${p.stock===0?t("outStock"):p.stock<=10?t("lowStock"):t("inStock")} · ${t("stock")}: ${p.stock}</span>
+  <span class="grow"></span><button class="btn small ghost" onclick="productForm(${p.id})">${t("edit")}</button>
+  <button class="btn small danger" onclick="delProduct(${p.id})">${t("del")}</button></div></div>`).join("")||`<div class="empty">${t("noData")}</div>`}`;
+}
+function vCustomers(){
+ return `<h2>${t("customers")}</h2>${S.customers.map(c=>{
+  const os=S.orders.filter(o=>o.customerId===c.id);
+  return `<div class="card" onclick="customerDetail(${c.id})" role="button" tabindex="0">
+   <div class="row"><b class="grow">${esc(c.name)}</b><span class="badge ${c.optIn?"b-confirmed":"b-warn"}">${t("optIn")}: ${c.optIn?t("yes"):t("no")}</span></div>
+   <div class="muted">${esc(c.phone)} · ${esc(c.address||"—")} · ${t("orders")}: ${os.length}${c.refusals?` · <span class="badge b-risk">${t("riskRefusal")} ×${c.refusals}</span>`:""}</div>
+  </div>`}).join("")}`;
+}
+function vReports(){
+ const del=S.orders.filter(o=>o.status==="delivered"),ref=S.orders.filter(o=>o.status==="cancelled");
+ const collected=S.orders.filter(o=>o.payStatus==="paid").reduce((a,o)=>a+total(o),0);
+ const outstanding=S.orders.filter(o=>o.payStatus!=="paid"&&o.status!=="cancelled").reduce((a,o)=>a+total(o),0);
+ return `<h2>${t("reports")}</h2>
+ <div class="card"><b>${t("reportTitle")}</b>
+  <div class="kv"><span>${t("deliveredCount")}</span><b>${del.length}</b></div>
+  <div class="kv"><span>${t("refusedCount")}</span><b>${ref.length}</b></div>
+  <div class="kv"><span>${t("collected")}</span><b>${money(collected)}</b></div>
+  <div class="kv"><span>${t("outstanding")}</span><b>${money(outstanding)}</b></div></div>
+ <div class="card"><b>${t("metaCalc")}</b>
+  <label>${t("marketing")}</label><input id="mMkt" type="number" min="0" value="500" oninput="metaCalc()">
+  <label>${t("utility")}</label><input id="mUtl" type="number" min="0" value="1000" oninput="metaCalc()">
+  <label>${t("service")}</label><input id="mSvc" type="number" min="0" value="1500" oninput="metaCalc()">
+  <div class="kv" style="margin-top:10px"><span>${t("estCost")}</span><b id="mOut"></b></div>
+  <div class="muted">${t("metaNote")}</div></div>
+ <button class="btn ghost" style="width:100%" onclick="exportCsv()">${t("exportCsv")}</button>`;
+}
+function vSettings(){
+ return `<h2>${t("settings")}</h2>
+ <div class="card">
+  <label>${t("businessName")}</label><input id="setBiz" value="${esc(S.settings.business)}">
+  <label>${t("currency")}</label><select id="setCur">${["EGP","SAR","AED","KWD","QAR","USD"].map(c=>`<option ${S.settings.currency===c?"selected":""}>${c}</option>`).join("")}</select>
+  <button class="btn" style="width:100%;margin-top:14px" onclick="saveSettings()">${t("save")}</button></div>
+ <div class="card"><b>${t("zones")}</b>
+  ${S.zones.map(z=>`<div class="kv"><span>${esc(z.name)}</span><span>${money(z.fee)} <button class="btn small danger" onclick="delZone(${z.id})">${t("del")}</button></span></div>`).join("")}
+  <label>${t("zoneName")}</label><input id="zoneName">
+  <label>${t("fee")}</label><input id="zoneFee" type="number" min="0" value="30">
+  <button class="btn ghost" style="width:100%;margin-top:12px" onclick="addZone()">${t("addZone")}</button></div>
+ <div class="card"><div class="muted" style="margin-bottom:10px">${t("demoNote")}</div>
+  <button class="btn danger" style="width:100%" onclick="resetDemo()">${t("resetDemo")}</button></div>`;
+}
+const VIEWS={dashboard:vDashboard,inbox:vInbox,orders:vOrders,products:vProducts,customers:vCustomers,reports:vReports,settings:vSettings};
+function render(keepFocus){
+ document.documentElement.lang=lang;document.documentElement.dir=I18N[lang].dir;
+ document.getElementById("langSel").value=lang;
+ document.getElementById("bizSub").textContent=S.settings.business;
+ document.getElementById("main").innerHTML=VIEWS[view]();
+ document.getElementById("bottomNav").innerHTML=Object.keys(VIEWS).map(v=>
+  `<button class="${view===v?"on":""}" onclick="view='${v}';render()">${ICONS[v]}<span>${t(v)}</span></button>`).join("");
+ if(view==="reports")metaCalc();
+ if(keepFocus){const i=document.querySelector("main input");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+}
+document.getElementById("langSel").addEventListener("change",e=>{lang=e.target.value;localStorage.setItem("wa-lang",lang);render()});
+/* ---------- actions ---------- */
+const FLOW=["new","confirmed","preparing","out","delivered"];
+function orderDetail(id){const o=S.orders.find(x=>x.id===id),c=cust(o.customerId),r=risks(o);
+ const tpl=t("tplConfirm").replace("{name}",c.name).replace("{id}",o.id).replace("{total}",money(total(o)));
+ openSheet(`<h3>#${o.id} · ${esc(c.name)}</h3>
+ <div class="row">${statusBadge(o)}${r.map(x=>`<span class="badge b-risk">${x}</span>`).join("")}</div>
+ <div class="kv"><span>${t("phone")}</span><b>${esc(c.phone)}</b></div>
+ <div class="kv"><span>${t("address")}</span><b>${esc(c.address||"—")}</b></div>
+ <table>${o.items.map(i=>`<tr><td>${esc(i.name)} ×${i.qty}</td><td>${money(i.qty*i.price)}</td></tr>`).join("")}
+ <tr><td>${t("deliveryFee")}</td><td>${money(o.delivery)}</td></tr>
+ <tr><td><b>${t("total")}</b></td><td class="total">${money(total(o))}</td></tr></table>
+ <label>${t("assignee")}</label><input id="oAssignee" value="${esc(o.assignee||"")}">
+ <label>${t("payment")}</label><select id="oPay">${["cod","card","wallet"].map(p=>`<option value="${p}" ${o.payment===p?"selected":""}>${t(p)}</option>`).join("")}</select>
+ <label>${t("paid")}/${t("unpaid")}</label><select id="oPayStatus">${["paid","unpaid"].map(p=>`<option value="${p}" ${o.payStatus===p?"selected":""}>${t(p)}</option>`).join("")}</select>
+ ${!o.confirmed&&o.status!=="cancelled"?`<h3 style="margin-top:16px">${t("confirmChecklist")}</h3>
+  ${["ck1","ck2","ck3","ck4"].map(k=>`<label class="check"><input type="checkbox" id="${k}" ${o.checklist[k]?"checked":""} onchange="ckChange(${o.id})"><span>${t(k)}</span></label>`).join("")}
+  <button class="btn" id="confirmBtn" style="width:100%" ${Object.values(o.checklist).every(Boolean)?"":"disabled"} onclick="confirmOrder(${o.id})">${t("confirmOrder")}</button>`:""}
+ <div class="row" style="margin-top:14px">
+  ${FLOW.includes(o.status)&&o.status!=="delivered"?`<button class="btn grow" onclick="advanceOrder(${o.id})">${t("advance")}: ${t(FLOW[FLOW.indexOf(o.status)+1])}</button>`:""}
+  <a class="btn ghost grow" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${esc(c.phone)}?text=${encodeURIComponent(tpl)}">${t("sendWa")}</a>
+ </div>
+ ${o.status!=="cancelled"&&o.status!=="delivered"?`<label>${t("refusalReason")}</label><input id="oRefusal" value="${esc(o.refusalReason)}">
+ <button class="btn danger" style="width:100%;margin-top:10px" onclick="cancelOrder(${o.id})">${t("cancel")}</button>`:""}
+ ${o.refusalReason?`<div class="muted" style="margin-top:10px">${t("refusalReason")}: ${esc(o.refusalReason)}</div>`:""}
+ <button class="btn ghost" style="width:100%;margin-top:12px" onclick="saveOrderMeta(${o.id})">${t("save")}</button>
+ <button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeSheet()">${t("close")}</button>`);
+}
+function ckChange(id){const o=S.orders.find(x=>x.id===id);
+ ["ck1","ck2","ck3","ck4"].forEach(k=>o.checklist[k]=document.getElementById(k).checked);save();
+ const b=document.getElementById("confirmBtn");if(b)b.disabled=!Object.values(o.checklist).every(Boolean)}
+function confirmOrder(id){const o=S.orders.find(x=>x.id===id);o.confirmed=true;if(o.status==="new")o.status="confirmed";save();closeSheet();render();toast(t("saved"))}
+function advanceOrder(id){const o=S.orders.find(x=>x.id===id);const n=FLOW[FLOW.indexOf(o.status)+1];
+ if(n&&n!=="new"&&!o.confirmed&&o.status==="new"){toast(t("confirmChecklist"));return}
+ o.status=n;if(n==="delivered"&&o.payment==="cod")o.payStatus="paid";save();closeSheet();render()}
+function cancelOrder(id){const o=S.orders.find(x=>x.id===id);o.status="cancelled";
+ o.refusalReason=document.getElementById("oRefusal").value;const c=cust(o.customerId);if(c.id)c.refusals=(c.refusals||0)+1;
+ save();closeSheet();render()}
+function saveOrderMeta(id){const o=S.orders.find(x=>x.id===id);
+ o.assignee=document.getElementById("oAssignee").value;o.payment=document.getElementById("oPay").value;
+ o.payStatus=document.getElementById("oPayStatus").value;save();closeSheet();render();toast(t("saved"))}
+function simulateChat(){const c=S.customers[Math.floor(Math.random()*S.customers.length)];
+ const p=S.products[Math.floor(Math.random()*S.products.length)];
+ S.chats.push({id:Date.now(),customerId:c.id,text:`عايز أطلب ${p.name}، التوصيل بكام؟`,converted:false,at:Date.now()});
+ save();render()}
+function convertChat(chatId){const ch=S.chats.find(x=>x.id===chatId),c=cust(ch.customerId);
+ openSheet(`<h3>${t("convert")} · ${esc(c.name)}</h3><div class="chatmsg">${esc(ch.text)}</div>
+ <label>${t("selectProduct")}</label><select id="cvProduct">${S.products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.price)}</option>`).join("")}</select>
+ <label>${t("qty")}</label><input id="cvQty" type="number" min="1" value="1">
+ <label>${t("zones")}</label><select id="cvZone">${S.zones.map(z=>`<option value="${z.fee}">${esc(z.name)} — ${money(z.fee)}</option>`).join("")}</select>
+ <label>${t("payment")}</label><select id="cvPay">${["cod","card","wallet"].map(p=>`<option value="${p}">${t(p)}</option>`).join("")}</select>
+ <button class="btn" style="width:100%;margin-top:14px" onclick="doConvert(${chatId})">${t("convert")}</button>
+ <button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeSheet()">${t("close")}</button>`)}
+function doConvert(chatId){const ch=S.chats.find(x=>x.id===chatId);
+ const p=S.products.find(x=>x.id==document.getElementById("cvProduct").value);
+ const qty=Math.max(1,+document.getElementById("cvQty").value||1);
+ const id=Math.max(100,...S.orders.map(o=>o.id))+1;
+ S.orders.push({id,customerId:ch.customerId,items:[{name:p.name,qty,price:p.price}],
+  delivery:+document.getElementById("cvZone").value,status:"new",confirmed:false,
+  checklist:{ck1:false,ck2:false,ck3:false,ck4:false},payment:document.getElementById("cvPay").value,
+  payStatus:"unpaid",assignee:"",refusalReason:"",created:Date.now()});
+ ch.converted=true;save();closeSheet();view="orders";render();toast(t("orderCreated"))}
+function newOrderForm(){openSheet(`<h3>${t("newOrder")}</h3>
+ <label>${t("customerName")}</label><select id="noCust">${S.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>
+ <label>${t("selectProduct")}</label><select id="noProduct">${S.products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.price)}</option>`).join("")}</select>
+ <label>${t("qty")}</label><input id="noQty" type="number" min="1" value="1">
+ <label>${t("zones")}</label><select id="noZone">${S.zones.map(z=>`<option value="${z.fee}">${esc(z.name)} — ${money(z.fee)}</option>`).join("")}</select>
+ <label>${t("payment")}</label><select id="noPay">${["cod","card","wallet"].map(p=>`<option value="${p}">${t(p)}</option>`).join("")}</select>
+ <button class="btn" style="width:100%;margin-top:14px" onclick="doNewOrder()">${t("save")}</button>
+ <button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeSheet()">${t("close")}</button>`)}
+function doNewOrder(){const p=S.products.find(x=>x.id==document.getElementById("noProduct").value);
+ const id=Math.max(100,...S.orders.map(o=>o.id))+1;
+ S.orders.push({id,customerId:+document.getElementById("noCust").value,
+  items:[{name:p.name,qty:Math.max(1,+document.getElementById("noQty").value||1),price:p.price}],
+  delivery:+document.getElementById("noZone").value,status:"new",confirmed:false,
+  checklist:{ck1:false,ck2:false,ck3:false,ck4:false},payment:document.getElementById("noPay").value,
+  payStatus:"unpaid",assignee:"",refusalReason:"",created:Date.now()});
+ save();closeSheet();render();toast(t("orderCreated"))}
+function productForm(id){const p=S.products.find(x=>x.id===id)||{name:"",price:"",stock:""};
+ openSheet(`<h3>${id?t("edit"):t("addProduct")}</h3>
+ <label>${t("name")}</label><input id="pName" value="${esc(p.name)}">
+ <label>${t("price")}</label><input id="pPrice" type="number" min="0" value="${p.price}">
+ <label>${t("stock")}</label><input id="pStock" type="number" min="0" value="${p.stock}">
+ <button class="btn" style="width:100%;margin-top:14px" onclick="saveProduct(${id||0})">${t("save")}</button>
+ <button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeSheet()">${t("close")}</button>`)}
+function saveProduct(id){const name=document.getElementById("pName").value.trim();if(!name)return;
+ const data={name,price:+document.getElementById("pPrice").value||0,stock:+document.getElementById("pStock").value||0};
+ if(id)Object.assign(S.products.find(x=>x.id===id),data);
+ else S.products.push({id:Date.now(),...data});
+ save();closeSheet();render();toast(t("saved"))}
+function delProduct(id){S.products=S.products.filter(p=>p.id!==id);save();render()}
+function shareCatalog(){const text=S.settings.business+"\n"+S.products.filter(p=>p.stock>0).map(p=>`${p.name} — ${money(p.price)}`).join("\n");
+ openSheet(`<h3>${t("catalogShare")}</h3><textarea rows="10" readonly id="catText">${esc(text)}</textarea>
+ <button class="btn" style="width:100%;margin-top:12px" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('catText').value);toast(t('copied'))">${t("copy")}</button>
+ <button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeSheet()">${t("close")}</button>`)}
+function customerDetail(id){const c=cust(id),os=S.orders.filter(o=>o.customerId===id);
+ const last=os[os.length-1];
+ const tpls=[t("tplConfirm").replace("{name}",c.name).replace("{id}",last?last.id:"—").replace("{total}",last?money(total(last)):"—"),t("tplOut"),t("tplThanks")];
+ openSheet(`<h3>${esc(c.name)}</h3>
+ <div class="kv"><span>${t("phone")}</span><b>${esc(c.phone)}</b></div>
+ <div class="kv"><span>${t("address")}</span><b>${esc(c.address||"—")}</b></div>
+ <div class="kv"><span>${t("optIn")}</span><b>${c.optIn?t("yes"):t("no")}</b></div>
+ <h3 style="margin-top:16px">${t("templates")}</h3>
+ ${tpls.map(x=>`<div class="chatmsg">${esc(x)}<div style="margin-top:6px"><a class="walink" target="_blank" rel="noopener" href="https://wa.me/${esc(c.phone)}?text=${encodeURIComponent(x)}">${t("sendWa")}</a></div></div>`).join("")}
+ <h3 style="margin-top:16px">${t("orderHistory")}</h3>
+ ${os.slice().reverse().map(o=>`<div class="kv"><span>#${o.id} · ${t(o.status)}</span><b>${money(total(o))}</b></div>`).join("")||`<div class="empty">${t("noData")}</div>`}
+ <button class="btn ghost" style="width:100%;margin-top:12px" onclick="closeSheet()">${t("close")}</button>`)}
+function metaCalc(){const m=+document.getElementById("mMkt").value||0,u=+document.getElementById("mUtl").value||0,s=+document.getElementById("mSvc").value||0;
+ const cost=m*0.0644+u*0.0036+Math.max(0,s-1000)*0.0036;
+ document.getElementById("mOut").textContent="$"+cost.toFixed(2)}
+function exportCsv(){const rows=[["id","customer","phone","status","confirmed","items","delivery","total","payment","payStatus","assignee","created"]];
+ S.orders.forEach(o=>{const c=cust(o.customerId);rows.push([o.id,c.name,c.phone,o.status,o.confirmed,
+  o.items.map(i=>i.name+" x"+i.qty).join("; "),o.delivery,total(o),o.payment,o.payStatus,o.assignee,new Date(o.created).toISOString()])});
+ const csv="\ufeff"+rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+ a.download="orders.csv";a.click();URL.revokeObjectURL(a.href)}
+function saveSettings(){S.settings.business=document.getElementById("setBiz").value.trim()||S.settings.business;
+ S.settings.currency=document.getElementById("setCur").value;save();render();toast(t("saved"))}
+function addZone(){const n=document.getElementById("zoneName").value.trim();if(!n)return;
+ S.zones.push({id:Date.now(),name:n,fee:+document.getElementById("zoneFee").value||0});save();render()}
+function delZone(id){S.zones=S.zones.filter(z=>z.id!==id);save();render()}
+function resetDemo(){S=seed();save();view="dashboard";render();toast(t("saved"))}
+save();render();
+</script>
+</body>
+</html>
