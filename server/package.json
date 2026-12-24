@@ -1,0 +1,1 @@
+{"description":"Companion webhook server for Ehsebly (احسبلي): receives WhatsApp Business Platform webhooks and serves messages to the app.","engines":{"node":">=18"},"main":"server.js","name":"ehsebly-webhook-server","private":true,"scripts":{"start":"node server.js"},"version":"1.1.0"}
