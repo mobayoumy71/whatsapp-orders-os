@@ -1,10 +1,10 @@
-# WhatsApp Orders OS — نظام طلبات واتساب
+# احسبلي (Ehsebly) — نظام طلبات واتساب
 
 تطبيق أندرويد لإدارة طلبات واتساب للشركات الصغيرة في مصر والمنطقة العربية (MENA):
 صندوق وارد، تحويل المحادثة لطلب، متابعة الطلب من الاستلام للتوصيل، كتالوج منتجات،
 عملاء وقوالب رد سريعة، تقارير توصيل وتحصيل، وحاسبة تكلفة رسائل Meta.
 
-An Android app for small MENA businesses to manage WhatsApp orders: inbox,
+**Ehsebly (احسبلي)** — an Android app for small MENA businesses to manage WhatsApp orders: inbox,
 chat-to-order conversion, order pipeline, product catalog, customers with
 quick-reply templates, delivery/collection reports, and a Meta messaging
 cost calculator.
@@ -23,6 +23,13 @@ cost calculator.
 - تقرير توصيل ورفض وتحصيل + حاسبة تكلفة رسائل Meta لمصر (تقديرات للتحقق)
 - إعدادات: اسم النشاط، العملة، مناطق التوصيل ورسومها، تصدير CSV
 - بيشتغل **أوفلاين**، وكل البيانات محفوظة على الجهاز (localStorage)
+- **الاسم واللوجو**: «احسبلي» بلوجو كرتوني أصلي (فقاعة محادثة خضرا ماسكة ورقة طلب وقلم) مرسوم بالكود
+- **إشعارات في معادها** (@capacitor/local-notifications): تذكير بطلب غير مؤكد بعد مدة تختارها،
+  متابعة طلب خرج للتوصيل، وملخص يومي في وقت تختاره — من الإعدادات، مع زر إشعار تجريبي.
+  على أندرويد 13+ لازم توافق على إذن الإشعارات أول مرة. الإشعارات بتتجدول على الجهاز
+  وبتشتغل حتى والتطبيق مقفول، وبتتلغي/تتعدل تلقائيًا لما حالة الطلب تتغير.
+- الشريط العلوي بيظهر في الشاشة الرئيسية بس، وباقي الشاشات مستقلة، مع مراعاة
+  مساحات أمان أندرويد (شريط الحالة فوق وشريط التنقل تحت)
 
 ## ملحوظة مهمة / Important note
 
@@ -39,7 +46,11 @@ Meta Business account, a dedicated number, and a BSP provider.
 - [Capacitor](https://capacitorjs.com/) — واجهة ويب (HTML/CSS/JS بدون خطوة بناء) داخل تطبيق أندرويد أصلي
 - `www/` — كود التطبيق كله في `index.html` واحد
 - `android/` — مشروع أندرويد مولّد من Capacitor
-- App ID: `com.mobayoumy.whatsapporders`
+- App ID: `com.mobayoumy.whatsapporders` — App name: **احسبلي**
+- **الأيقونات وشاشة البداية** بتتولد تلقائيًا من اللوجو المرسوم في
+  `scripts/generate-icons.mjs` (باستخدام sharp) بعد كل `npx cap sync` عن طريق
+  سكربت npm اسمه `capacitor:sync:after`، فـ GitHub Actions بينتج أيقونات احسبلي
+  من غير أي تعديل في الـ workflow. لتوليدها يدويًا: `npm run icons`
 
 ## بناء APK عبر GitHub Actions (الأسهل)
 
@@ -55,7 +66,7 @@ uploads it as the `whatsapp-orders-debug-apk` artifact.
 
 ## بناء محليًا بـ Android Studio
 
-المتطلبات: Node.js 20+، JDK 17، Android Studio (SDK 35).
+المتطلبات: Node.js 20+، JDK 21، Android Studio (SDK 35).
 
 ```bash
 npm install
