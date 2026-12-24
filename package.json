@@ -1,0 +1,1 @@
+{"dependencies":{"@capacitor/android":"^7.0.0","@capacitor/core":"^7.0.0"},"description":"WhatsApp Orders OS — نظام طلبات واتساب لشركات MENA الصغيرة","devDependencies":{"@capacitor/cli":"^7.0.0"},"name":"whatsapp-orders-os","private":true,"scripts":{"open:android":"cap open android","sync":"cap sync android"},"version":"1.0.0"}
